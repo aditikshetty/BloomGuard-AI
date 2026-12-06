@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Scan — {{ project_name }}{% endblock %}
+{% block content %}
+<section class="page on" id="p-scan">
+  <div class="grid g2">
+    <div class="sheet" id="scan-card">
+      <h2>Scan a flower</h2>
+      <p style="margin:6px 0 14px">Take a clear, close photo of one flower in good light.</p>
+
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a flower photo">
+        <svg width="90" height="90" viewBox="-40 -40 80 100" aria-hidden="true"><use href="#fl"/></svg>
+        <p><b style="color:var(--ink)">Drag a photo here</b> or choose one from your gallery</p>
+      </div>
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/*" class="sr" />
+
+      <div id="prev" hidden style="margin-top:14px">
+        <div class="preview" id="pv"><img id="pimg" alt="Selected flower" /></div>
+      </div>
+
+      <div class="grid g2" style="margin-top:14px">
+        <div class="field">
+          <label for="crop-type">Flower Crop</label>
+          <select id="crop-type" name="crop_type">
+            <option value="rose" selected>Rose</option>
+            <option value="marigold">Marigold</option>
+            <option value="jasmine">Jasmine</option>
+            <option value="chrysanthemum">Chrysanthemum</option>
+            <option value="hibiscus">Hibiscus</option>
+            <option value="lotus">Lotus</option>
+            <option value="gerbera">Gerbera</option>
+            <option value="orchid">Orchid</option>
+            <option value="general_flower">General Flower</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="village-input">Village</label>
+          <input id="village-input" name="village" type="text" value="Bengaluru Rural" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:8px;justify-content:center">
+        <button class="btn alt" type="button" id="pick">Upload from gallery</button>
+        <button class="btn alt" type="button" id="clear" hidden>Replace image</button>
+        <button class="btn coral" type="button" id="go" disabled>Scan Flower</button>
+      </div>
+      <div id="scan-err" style="margin-top:12px"></div>
+    </div>
+
+    <div class="sheet" id="result" hidden></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/detection.js') }}"></script>
+{% endblock %}

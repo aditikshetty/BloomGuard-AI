@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Offline — {{ project_name }}{% endblock %}
+{% block content %}
+<section class="page on" id="p-offline">
+  <div class="sheet" style="max-width:640px;margin:20px auto;text-align:center">
+    <div class="empty" style="padding:18px 12px 10px">
+      <svg viewBox="-40 -40 80 100" aria-hidden="true"><use href="#fl"/></svg>
+      <h1 style="margin-top:10px">You are currently offline</h1>
+      <p style="margin-top:8px">
+        BloomGuard AI's app shell is installed, but an internet connection is required for
+        AI flower disease detection, live weather forecasts, voice assistant answers, and community outbreak reports.
+      </p>
+    </div>
+
+    <div class="tip" style="text-align:left;margin:14px 0">
+      Reconnect to Wi-Fi or mobile data and tap retry to continue scanning and monitoring your blooms.
+    </div>
+
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button type="button" class="btn coral" onclick="window.location.reload()">Retry Connection</button>
+      <a class="btn alt" href="/">Back to Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

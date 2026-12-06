@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ project_name }}{% endblock %}
+{% block content %}
+<section class="page on" id="p-dashboard">
+  <div class="sheet">
+    <div class="top-row">
+      <div>
+        <h1>Hi, Farmer!</h1>
+        <p>Here is how your garden looks today.</p>
+      </div>
+      <a class="btn coral" href="{{ url_for('web.detection') }}">Add a Flower</a>
+    </div>
+
+    <div id="d-weather" style="margin-top:16px"></div>
+
+    <h2 class="sec">Manage your garden</h2>
+    <div class="tiles">
+      <a class="tile" href="{{ url_for('web.detection') }}"><svg><use href="#t-scan"/></svg>Scan</a>
+      <a class="tile" href="{{ url_for('web.early_warning') }}"><svg><use href="#t-sun"/></svg>Early Warning</a>
+      <a class="tile" href="{{ url_for('web.voice_assistant') }}"><svg><use href="#t-chat"/></svg>Assistant</a>
+      <a class="tile" href="{{ url_for('web.outbreak_radar') }}"><svg><use href="#t-pin"/></svg>Outbreaks</a>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h2>My Crops</h2>
+        <div id="d-crops"></div>
+      </div>
+      <div class="card">
+        <h2>Today's tasks</h2>
+        <div id="d-tasks"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Recent disease alerts</h2>
+      <div id="d-alerts"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

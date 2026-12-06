@@ -1,0 +1,73 @@
+{
+  "model_name": "bloomguard-blossom-heuristic-v2",
+  "version": "2.0.0",
+  "architecture": "LocalContrastBotanicalHeuristic",
+  "is_trained_model": false,
+  "training_status": "untrained_visual_heuristic_baseline",
+  "description": "Local-contrast botanical screening heuristic (not trained on a labeled rose-disease dataset; verify field findings with an agronomist).",
+  "classes": [
+    "Healthy Blossom",
+    "Botrytis Blight (Gray Mold)",
+    "Powdery Mildew",
+    "Black Spot",
+    "Petal Rust",
+    "Bacterial Petal Spot"
+  ],
+  "preprocessing_spec": {
+    "target_size": [224, 224],
+    "resampling": "BILINEAR",
+    "color_space": "RGB",
+    "exif_transpose": true,
+    "normalization": "unit_0_1"
+  },
+  "temperature": 1.0,
+  "feature_weights": {
+    "Healthy Blossom": {
+      "bias": 0.4,
+      "clean_petal_ratio": 2.4,
+      "mean_saturation": 0.4,
+      "dark_necrotic_ratio": -18.0,
+      "lesion_halo_ratio": -16.0,
+      "powdery_white_ratio": -4.5,
+      "gray_mold_ratio": -4.5,
+      "rust_orange_ratio": -4.5
+    },
+    "Botrytis Blight (Gray Mold)": {
+      "bias": -0.45,
+      "gray_mold_ratio": 4.4,
+      "dark_necrotic_ratio": 4.0,
+      "edge_energy": 1.0,
+      "clean_petal_ratio": -1.2
+    },
+    "Powdery Mildew": {
+      "bias": -0.5,
+      "powdery_white_ratio": 4.8,
+      "mean_brightness": 0.6,
+      "mean_saturation": -1.4,
+      "clean_petal_ratio": -1.2
+    },
+    "Black Spot": {
+      "bias": -0.35,
+      "dark_necrotic_ratio": 16.0,
+      "lesion_halo_ratio": 12.0,
+      "chlorotic_yellow_ratio": 2.2,
+      "edge_energy": 1.2,
+      "clean_petal_ratio": -0.8
+    },
+    "Petal Rust": {
+      "bias": -0.55,
+      "rust_orange_ratio": 5.2,
+      "chlorotic_yellow_ratio": 1.2,
+      "edge_energy": 0.8,
+      "clean_petal_ratio": -1.0
+    },
+    "Bacterial Petal Spot": {
+      "bias": -0.55,
+      "dark_necrotic_ratio": 7.5,
+      "lesion_halo_ratio": 4.5,
+      "chlorotic_yellow_ratio": 1.5,
+      "edge_energy": 2.0,
+      "mean_g": 0.3
+    }
+  }
+}

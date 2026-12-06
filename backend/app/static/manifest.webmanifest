@@ -1,0 +1,55 @@
+{
+  "id": "/",
+  "name": "BloomGuard AI — Flower Disease Detection",
+  "short_name": "BloomGuard AI",
+  "description": "Detect Early. Protect Blooms. Grow Better. AI-assisted blossom disease screening, weather early warning, and village outbreak radar.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#a9dcfb",
+  "theme_color": "#1f6b3a",
+  "categories": ["agriculture", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/icons/bloomguard-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan a Flower",
+      "short_name": "Scan",
+      "description": "Upload a blossom image for visual screening",
+      "url": "/detection",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Early Warning",
+      "short_name": "Weather",
+      "description": "Check weather-based blossom infection risk",
+      "url": "/early-warning",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Outbreak Radar — {{ project_name }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="" />
+{% endblock %}
+{% block content %}
+<section class="page on" id="p-radar">
+  <div class="sheet">
+    <h1>Outbreak Radar</h1>
+    <p>Each pin is a <b>reported case</b> from a farmer. Weather risk is shown separately on Early Warning.</p>
+
+    <div class="bar">
+      <select id="f-dis" aria-label="Disease"><option value="">All diseases</option></select>
+      <input id="f-vil" placeholder="Search village" />
+    </div>
+
+    <div id="map"></div>
+    <div id="r-note" style="margin-top:10px"></div>
+
+    <div class="card" style="margin-top:16px">
+      <h2 style="margin-bottom:10px">Submit a village outbreak report</h2>
+      <form id="report-form" class="grid g2">
+        <div class="field">
+          <label for="rep-village">Village</label>
+          <input id="rep-village" type="text" required placeholder="e.g., Devanahalli" />
+        </div>
+        <div class="field">
+          <label for="rep-district">District</label>
+          <input id="rep-district" type="text" placeholder="e.g., Bengaluru Rural" />
+        </div>
+        <div class="field">
+          <label for="rep-crop">Crop</label>
+          <select id="rep-crop">
+            <option value="rose">Rose</option>
+            <option value="marigold">Marigold</option>
+            <option value="jasmine">Jasmine</option>
+            <option value="chrysanthemum">Chrysanthemum</option>
+            <option value="general_flower">General Flower</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rep-disease">Disease</label>
+          <input id="rep-disease" type="text" required value="Botrytis Blight (Gray Mold)" />
+        </div>
+        <div class="field">
+          <label for="rep-cases">Cases Count</label>
+          <input id="rep-cases" type="number" min="1" value="3" required />
+        </div>
+        <div class="field">
+          <label for="rep-severity">Severity</label>
+          <select id="rep-severity">
+            <option value="low">Low</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rep-lat">Latitude (optional)</label>
+          <input id="rep-lat" type="number" step="0.0001" placeholder="13.2473" />
+        </div>
+        <div class="field">
+          <label for="rep-lon">Longitude (optional)</label>
+          <input id="rep-lon" type="number" step="0.0001" placeholder="77.7126" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1">
+          <label for="rep-notes">Field Notes</label>
+          <textarea id="rep-notes" rows="2" placeholder="Describe observed flower symptoms"></textarea>
+        </div>
+        <div style="grid-column: 1 / -1">
+          <button type="submit" class="btn">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/outbreak.js') }}"></script>
+{% endblock %}

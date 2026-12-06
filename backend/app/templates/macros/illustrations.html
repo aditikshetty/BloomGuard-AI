@@ -1,0 +1,199 @@
+{# Reusable flat-botanical SVG illustrations matching the BloomGuard AI visual language #}
+
+{% macro garden_backdrop() %}
+<div class="garden-backdrop" aria-hidden="true">
+  <svg class="garden-sky-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="bgSkyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#6AC3C2"/>
+        <stop offset="52%" stop-color="#AEE4DB"/>
+        <stop offset="100%" stop-color="#DFF7EE"/>
+      </linearGradient>
+      <linearGradient id="sunGlow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FDE068"/>
+        <stop offset="100%" stop-color="#F6B638"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#bgSkyGrad)"/>
+    <!-- Soft sunbeams -->
+    <polygon points="1180,140 820,650 1050,650" fill="rgba(255,255,255,0.12)"/>
+    <polygon points="1180,140 1220,650 1440,650" fill="rgba(255,255,255,0.10)"/>
+    <circle cx="1180" cy="145" r="56" fill="url(#sunGlow)"/>
+    <circle cx="1180" cy="145" r="78" fill="rgba(253,224,104,0.22)"/>
+
+    <!-- Fluffy clouds -->
+    <g fill="#FFFFFF" opacity="0.88">
+      <path d="M120 155 C120 132 145 118 168 126 C180 104 214 102 230 124 C252 120 272 138 268 158 Z"/>
+      <path d="M580 185 C580 164 604 152 626 158 C640 132 678 130 694 154 C716 150 738 166 734 185 Z"/>
+      <path d="M980 125 C980 108 1000 98 1018 104 C1030 88 1058 88 1070 106 C1088 104 1102 116 1098 128 Z"/>
+    </g>
+
+    <!-- Distant misty hills & pine trees -->
+    <path d="M0 610 Q280 530 620 595 T1440 570 L1440 780 L0 780 Z" fill="#89BF6B" opacity="0.55"/>
+    <g fill="#2E583D" opacity="0.65">
+      <polygon points="130,585 152,515 174,585"/>
+      <polygon points="168,585 186,528 204,585"/>
+      <polygon points="1240,575 1262,498 1284,575"/>
+      <polygon points="1282,575 1300,518 1318,575"/>
+      <polygon points="1316,575 1338,492 1360,575"/>
+    </g>
+
+    <!-- Foreground rolling meadow hills -->
+    <path d="M0 630 Q360 570 740 625 T1440 605 L1440 845 L0 845 Z" fill="#9ED182"/>
+    <path d="M0 690 Q420 645 860 685 T1440 670 L1440 845 L0 845 Z" fill="#8BC46D"/>
+
+    <!-- Bushes & garden wildflowers -->
+    <g>
+      <circle cx="95" cy="700" r="36" fill="#5D9240"/>
+      <circle cx="135" cy="708" r="28" fill="#72A854"/>
+      <circle cx="1335" cy="686" r="40" fill="#5D9240"/>
+      <circle cx="1290" cy="696" r="28" fill="#72A854"/>
+      <!-- Little blooms -->
+      <circle cx="240" cy="715" r="7" fill="#F47762"/>
+      <circle cx="268" cy="722" r="6" fill="#FDE068"/>
+      <circle cx="1150" cy="708" r="7" fill="#F47762"/>
+      <circle cx="1178" cy="716" r="6" fill="#FFF9EF"/>
+    </g>
+
+    <!-- Rich soil layer & underground roots at bottom edge -->
+    <rect x="0" y="838" width="1440" height="62" fill="#8B5145"/>
+    <rect x="0" y="838" width="1440" height="10" fill="#6E3E34"/>
+    <g stroke="#C99A88" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.65">
+      <path d="M180 848 C178 866 162 878 148 892 M175 864 C192 874 202 884 210 894"/>
+      <path d="M460 848 C462 868 446 882 432 894 M460 864 C478 874 490 884 496 894"/>
+      <path d="M820 848 C815 868 798 882 785 894 M818 864 C836 874 848 884 854 894"/>
+      <path d="M1190 848 C1188 866 1172 880 1160 894 M1190 864 C1210 874 1222 884 1230 894"/>
+    </g>
+    <g fill="#6E3E34" opacity="0.55">
+      <ellipse cx="310" cy="872" rx="9" ry="4"/>
+      <ellipse cx="640" cy="880" rx="12" ry="5"/>
+      <ellipse cx="990" cy="868" rx="8" ry="4"/>
+      <ellipse cx="1320" cy="882" rx="11" ry="4"/>
+    </g>
+  </svg>
+</div>
+{% endmacro %}
+
+{% macro farmer_gardener() %}
+<svg viewBox="0 0 260 190" class="illus-svg" role="img" aria-label="Friendly gardener tending flowers">
+  <!-- Watering can -->
+  <g transform="translate(38, 112)">
+    <rect x="8" y="14" width="32" height="24" rx="5" fill="#E8B796"/>
+    <path d="M40 22 L56 12 L58 17 L40 28 Z" fill="#D49A74"/>
+    <path d="M8 18 C-2 12 -2 32 8 28" stroke="#D49A74" stroke-width="4" fill="none"/>
+  </g>
+  <!-- Soil mound & sprout -->
+  <ellipse cx="122" cy="158" rx="28" ry="9" fill="#6E3E34"/>
+  <path d="M122 154 V112" stroke="#315B3D" stroke-width="4" stroke-linecap="round"/>
+  <path d="M122 128 C108 118 104 106 116 102 C124 108 124 120 122 128 Z" fill="#83B85B"/>
+  <path d="M122 122 C136 110 142 100 130 96 C122 102 120 114 122 122 Z" fill="#83B85B"/>
+  <circle cx="122" cy="96" r="8" fill="#F47762"/>
+  <circle cx="122" cy="96" r="3.5" fill="#FDE068"/>
+  <!-- Illustrated Gardener -->
+  <g transform="translate(132, 34)">
+    <!-- Hair & Head -->
+    <circle cx="44" cy="24" r="15" fill="#7C4434"/>
+    <circle cx="42" cy="25" r="11" fill="#F4C7A1"/>
+    <path d="M32 20 C36 10 52 10 54 22 C48 18 38 18 32 20 Z" fill="#7C4434"/>
+    <!-- Cream Tee & Green Apron -->
+    <path d="M24 44 C26 36 56 36 58 46 L62 84 L20 84 Z" fill="#FFF9EF"/>
+    <path d="M24 62 L58 62 L64 108 L18 108 Z" fill="#315B3D"/>
+    <!-- Arms reaching toward sprout -->
+    <path d="M26 48 L-2 72 L4 78 L30 58 Z" fill="#F4C7A1"/>
+    <path d="M52 50 L24 76 L28 82 L56 58 Z" fill="#F4C7A1"/>
+    <!-- Trousers kneeling -->
+    <path d="M24 106 L74 114 L68 128 L20 120 Z" fill="#8B5145"/>
+  </g>
+</svg>
+{% endmacro %}
+
+{% macro center_blossom_garden(show_soil=True) %}
+<svg viewBox="0 0 280 240" class="illus-svg" role="img" aria-label="Blooming garden flowers">
+  {% if show_soil %}
+  <ellipse cx="140" cy="220" rx="115" ry="16" fill="#6E3E34"/>
+  {% else %}
+  <ellipse cx="132" cy="218" rx="78" ry="10" fill="rgba(47, 87, 59, 0.14)"/>
+  {% endif %}
+  <!-- Secondary yellow bloom -->
+  <path d="M88 214 C86 175 92 145 96 125" stroke="#315B3D" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M92 178 C72 168 68 156 80 152 C90 158 92 168 92 178 Z" fill="#83B85B"/>
+  <g transform="translate(96, 122)">
+    {% for deg in range(0, 360, 30) %}
+      <ellipse cx="0" cy="-16" rx="5" ry="11" fill="#F6BD3A" transform="rotate({{ deg }})"/>
+    {% endfor %}
+    <circle cx="0" cy="0" r="10" fill="#6E3E34"/>
+  </g>
+  <!-- Hero Rose-Coral Blossom -->
+  <path d="M168 216 C166 165 170 122 168 88" stroke="#315B3D" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M168 164 C194 150 202 134 186 128 C174 134 168 150 168 164 Z" fill="#83B85B"/>
+  <path d="M168 142 C142 130 136 116 150 110 C162 116 166 130 168 142 Z" fill="#689F48"/>
+  <g transform="translate(168, 80)">
+    {% for deg in range(0, 360, 36) %}
+      <ellipse cx="0" cy="-24" rx="11" ry="18" fill="#F47762" transform="rotate({{ deg }})"/>
+    {% endfor %}
+    {% for deg in range(18, 378, 36) %}
+      <ellipse cx="0" cy="-16" rx="8" ry="13" fill="#FF9E8A" transform="rotate({{ deg }})"/>
+    {% endfor %}
+    <circle cx="0" cy="0" r="14" fill="#FDE068"/>
+    <circle cx="0" cy="0" r="8" fill="#8B5145"/>
+  </g>
+</svg>
+{% endmacro %}
+
+{% macro weather_sun_cloud() %}
+<svg viewBox="0 0 110 80" class="illus-svg" role="img" aria-label="Sun and cloud weather icon">
+  <circle cx="72" cy="30" r="18" fill="#F6BD3A"/>
+  <circle cx="72" cy="30" r="24" fill="rgba(246,189,58,0.22)"/>
+  <path d="M20 56 C20 44 30 36 42 40 C48 28 66 28 74 40 C84 38 94 46 92 56 Z" fill="#FFFFFF"/>
+</svg>
+{% endmacro %}
+
+{% macro healthy_flower_badge() %}
+<svg viewBox="0 0 64 64" class="illus-svg" role="img" aria-label="Healthy flower">
+  <rect width="64" height="64" rx="16" fill="#E8F6EC"/>
+  <path d="M32 34 V52" stroke="#315B3D" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M32 45 C22 40 20 34 26 32 C30 34 32 40 32 45 Z" fill="#83B85B"/>
+  {% for deg in range(0, 360, 45) %}
+    <ellipse cx="32" cy="18" rx="5" ry="9" fill="#F6BD3A" transform="rotate({{ deg }} 32 26)"/>
+  {% endfor %}
+  <circle cx="32" cy="26" r="7" fill="#8B5145"/>
+</svg>
+{% endmacro %}
+
+{% macro soil_trowel_icon() %}
+<svg viewBox="0 0 72 56" class="illus-svg" role="img" aria-label="Soil and garden trowel">
+  <path d="M10 46 Q36 28 62 46 Z" fill="#8B5145"/>
+  <path d="M22 46 Q38 36 52 46 Z" fill="#6E3E34"/>
+  <path d="M36 36 L44 20 L48 22 L40 38 Z" fill="#9BB3B0"/>
+  <path d="M44 20 L49 8 L53 10 L48 22 Z" fill="#315B3D"/>
+</svg>
+{% endmacro %}
+
+{% macro assistant_character() %}
+<svg viewBox="0 0 140 140" class="illus-svg" role="img" aria-label="BloomGuard AI farming assistant">
+  <circle cx="70" cy="70" r="64" fill="#B8E9DF"/>
+  <path d="M24 114 C30 88 110 88 116 114 Z" fill="#315B3D"/>
+  <circle cx="70" cy="56" r="24" fill="#F4C7A1"/>
+  <!-- Straw sunhat -->
+  <ellipse cx="70" cy="36" rx="34" ry="8" fill="#F6BD3A"/>
+  <path d="M48 36 C50 20 90 20 92 36 Z" fill="#E9A825"/>
+  <!-- Smiling face -->
+  <circle cx="62" cy="56" r="2.6" fill="#315B3D"/>
+  <circle cx="78" cy="56" r="2.6" fill="#315B3D"/>
+  <path d="M62 65 Q70 72 78 65" stroke="#8B5145" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <!-- Leaf pin -->
+  <circle cx="90" cy="96" r="10" fill="#F47762"/>
+  <path d="M87 96 L90 99 L94 93" stroke="#FFFFFF" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</svg>
+{% endmacro %}
+
+{% macro empty_sprout() %}
+<svg viewBox="0 0 140 120" class="illus-svg" role="img" aria-label="No flower scans yet">
+  <ellipse cx="70" cy="98" rx="46" ry="12" fill="#8B5145"/>
+  <path d="M70 94 V52" stroke="#315B3D" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M70 68 C50 56 44 42 58 38 C68 44 70 58 70 68 Z" fill="#83B85B"/>
+  <path d="M70 62 C90 50 96 36 82 32 C72 38 70 52 70 62 Z" fill="#83B85B"/>
+  <circle cx="70" cy="40" r="11" fill="#F47762"/>
+  <circle cx="70" cy="40" r="5" fill="#FDE068"/>
+</svg>
+{% endmacro %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}History — {{ project_name }}{% endblock %}
+{% block content %}
+<section class="page on" id="p-history">
+  <div class="sheet">
+    <div class="top-row">
+      <div>
+        <h1>Scan history</h1>
+        <p id="h-summary">Review or clear your past flower scans.</p>
+      </div>
+      <button type="button" id="h-clear-btn" class="btn alt" hidden>Clear History</button>
+    </div>
+    <div class="bar">
+      <input id="h-q" placeholder="Search diagnosis, crop, or village" />
+      <select id="h-s"><option value="">All results</option></select>
+    </div>
+    <div id="h-err" style="margin-bottom:10px"></div>
+    <div class="card" id="h-list"></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

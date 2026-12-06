@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Voice Assistant — {{ project_name }}{% endblock %}
+{% block content %}
+<section class="page on" id="p-voice">
+  <div class="sheet">
+    <div class="top-row">
+      <h1>Ask Bloom, your farming assistant</h1>
+      <label style="display:flex;align-items:center;gap:8px;margin:0">
+        Language
+        <select id="lang" style="width:auto">
+          <option value="en-IN">English</option>
+          <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="chat" id="chat" aria-live="polite">
+      <div class="msg bot">Hello! Tap the microphone and ask about your flowers.</div>
+    </div>
+
+    <div class="chips" id="chips" style="margin:10px 0"></div>
+
+    <div class="row" style="align-items:center">
+      <button class="mic" type="button" id="mic" aria-label="Start speaking"><svg><use href="#i-mic"/></svg></button>
+      <input id="txt" placeholder="Or type your question" style="flex:1;min-width:160px" />
+      <button class="btn" type="button" id="send">Send</button>
+    </div>
+    <div id="v-err" style="margin-top:10px"></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+{% endblock %}

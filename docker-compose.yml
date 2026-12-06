@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env.example
+    environment:
+      FLASK_ENV: production
+      DATABASE_URL: sqlite:///instance/bloomguard.db
+    volumes:
+      - ./instance:/app/instance
+    restart: unless-stopped

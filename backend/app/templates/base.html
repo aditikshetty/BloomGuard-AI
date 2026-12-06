@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f6b3a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BloomGuard AI" />
+  <title>{% block title %}{{ project_name }}{% endblock %}</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}" />
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/bloomguard-logo.svg') }}" />
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  {% block head_extra %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="fl">
+    <rect x="-2" y="0" width="4" height="46" fill="#1f6b3a"/>
+    <ellipse cx="-12" cy="30" rx="12" ry="5" fill="#4aa65a"/>
+    <g fill="#ee6a55">
+      <circle cy="-12" r="10"/><circle cx="12" cy="-2" r="10"/><circle cx="-12" cy="-2" r="10"/>
+      <circle cx="7" cy="12" r="10"/><circle cx="-7" cy="12" r="10"/>
+    </g>
+    <circle r="8" fill="#ffd36b"/>
+  </g>
+  <symbol id="t-scan" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="16" fill="#bfe3fb"/>
+    <path d="M0 44q18-14 36-4t28-6v30H0z" fill="#4aa65a"/>
+    <path d="M0 52q20-10 38-2t26-4v18H0z" fill="#1f6b3a"/>
+    <g transform="translate(32 26) scale(.55)"><use href="#fl"/></g>
+    <path d="M8 20V12a4 4 0 0 1 4-4h8M44 8h8a4 4 0 0 1 4 4v8" fill="none" stroke="#2a1c0d" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="t-sun" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="16" fill="#bfe3fb"/>
+    <circle cx="42" cy="22" r="10" fill="#ffd36b"/>
+    <path d="M0 48q20-12 40-4t24-6v26H0z" fill="#4aa65a"/>
+    <g fill="#fff">
+      <ellipse cx="26" cy="30" rx="16" ry="8"/>
+      <ellipse cx="20" cy="26" rx="8" ry="7"/>
+      <ellipse cx="32" cy="24" rx="9" ry="8"/>
+    </g>
+  </symbol>
+  <symbol id="t-chat" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="16" fill="#f9d8a0"/>
+    <path d="M12 16h40a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H32l-10 9v-9h-10a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z" fill="#fff"/>
+    <path d="M22 36c0-8 5-12 14-12 0 8-5 12-14 12zm0 0 8-8" fill="#4aa65a" stroke="#1f6b3a" stroke-width="2"/>
+  </symbol>
+  <symbol id="t-pin" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="16" fill="#d3ecd0"/>
+    <path d="M0 46q16-10 34-2t30-4v24H0z" fill="#4aa65a"/>
+    <path d="M32 8a14 14 0 0 0-14 14c0 11 14 26 14 26s14-15 14-26A14 14 0 0 0 32 8z" fill="#ee6a55"/>
+    <circle cx="32" cy="22" r="5" fill="#fff"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24">
+    <path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24">
+    <path d="M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zM12 14c0-4 3-6 8-6 0 5-3 6-8 6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24">
+    <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24">
+    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M4 21c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24">
+    <rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/>
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <g id="sunc">
+    <circle cx="150" cy="38" r="16" fill="#ffd36b"/>
+    <g fill="#fff">
+      <ellipse cx="110" cy="62" rx="44" ry="14"/>
+      <ellipse cx="96" cy="50" rx="20" ry="14"/>
+      <ellipse cx="124" cy="46" rx="24" ry="18"/>
+    </g>
+  </g>
+</defs></svg>
+
+<!-- Illustrated farm landscape backdrop from prototype -->
+<div id="scene" aria-hidden="true">
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5cb4f5"/>
+        <stop offset="1" stop-color="#bfe6fb"/>
+      </linearGradient>
+      <g id="cl" fill="#fff">
+        <ellipse rx="64" ry="20"/>
+        <ellipse cx="-28" cy="-10" rx="30" ry="20"/>
+        <ellipse cx="22" cy="-16" rx="34" ry="24"/>
+      </g>
+    </defs>
+    <rect width="1200" height="800" fill="url(#sk)"/>
+    <use href="#cl" x="180" y="120"/>
+    <use href="#cl" x="640" y="80" opacity=".9"/>
+    <use href="#cl" x="1010" y="190" opacity=".85"/>
+    <path d="M0 470q180-90 380-20t330-30 260 10 230-10v420H0z" fill="#4aa65a"/>
+    <path d="M0 560q260-60 520 0t680-20v260H0z" fill="#f3d98b"/>
+    <g stroke="#e6c46c" stroke-width="3" opacity=".8">
+      <path d="M0 590q260-50 520 0t680-20M0 620q260-50 520 0t680-20M0 650q260-50 520 0t680-20"/>
+    </g>
+    <path d="M0 690q300-70 600-10t600-30v150H0z" fill="#2f8f4e"/>
+    <g transform="translate(930 392)">
+      <rect x="0" y="30" width="110" height="80" fill="#e5594a"/>
+      <path d="M-8 34L55 -6l63 40z" fill="#fff"/>
+      <rect x="40" y="62" width="30" height="48" rx="14" fill="#fff"/>
+      <path d="M40 62h30M55 62v48" stroke="#e5594a" stroke-width="3"/>
+    </g>
+    <g transform="translate(870 360)" stroke="#2a1c0d" stroke-width="3">
+      <path d="M20 0L4 100M20 0l16 100M20 0L-24 -22M20 0l44 22M20 0L-2 -44M20 0l42 -20" fill="none" stroke="#6e6254"/>
+    </g>
+    <g fill="#1f6b3a">
+      <path d="M60 800c0-60 20-90 40-110 6 40 4 80 0 110zM110 800c10-40 40-70 60-80-4 40-24 70-40 80z"/>
+      <path d="M1100 800c-4-60-20-90-44-108-4 40 0 80 8 108zM1040 800c-12-40-38-66-60-74 4 40 22 66 40 74z"/>
+    </g>
+    <rect y="760" width="1200" height="40" fill="#8b5145"/>
+  </svg>
+</div>
+
+<header class="top">
+  <a class="logo" href="{{ url_for('web.index') }}">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="19" fill="#d3ecd0"/>
+      <g fill="#ee6a55">
+        <circle cx="20" cy="11" r="6"/><circle cx="28" cy="18" r="6"/><circle cx="12" cy="18" r="6"/>
+        <circle cx="25" cy="27" r="6"/><circle cx="15" cy="27" r="6"/>
+      </g>
+      <circle cx="20" cy="20" r="5" fill="#ffd36b"/>
+    </svg>
+    {{ project_name }}
+  </a>
+  <nav aria-label="Main">
+    <a href="{{ url_for('web.index') }}" class="{% if active_page == 'home' %}on{% endif %}">Home</a>
+    <a href="{{ url_for('web.dashboard') }}" class="{% if active_page == 'dashboard' %}on{% endif %}">Dashboard</a>
+    <a href="{{ url_for('web.detection') }}" class="{% if active_page == 'detection' %}on{% endif %}">Scan</a>
+    <a href="{{ url_for('web.early_warning') }}" class="{% if active_page == 'early_warning' %}on{% endif %}">Early Warning</a>
+    <a href="{{ url_for('web.voice_assistant') }}" class="{% if active_page == 'voice_assistant' %}on{% endif %}">Voice Assistant</a>
+    <a href="{{ url_for('web.outbreak_radar') }}" class="{% if active_page == 'outbreak_radar' %}on{% endif %}">Outbreak Radar</a>
+    <a href="{{ url_for('web.history') }}" class="{% if active_page == 'history' %}on{% endif %}">History</a>
+  </nav>
+  <button type="button" id="pwa-install-btn" class="btn" style="min-height:38px;padding:8px 16px;font-size:.85rem;margin-left:auto">Install App</button>
+</header>
+
+<div id="pwa-install-modal" hidden style="position:fixed;inset:0;z-index:60;background:rgba(42,28,13,.45);display:grid;place-items:center;padding:16px">
+  <div class="sheet" style="max-width:440px;width:100%">
+    <h2 style="margin-bottom:8px">Install BloomGuard AI</h2>
+    <p id="pwa-install-copy" style="margin-bottom:14px">
+      Add BloomGuard AI to your home screen for quick full-screen access.
+    </p>
+    <div class="card" style="font-size:.9rem;line-height:1.6;margin-bottom:14px">
+      <p><b>Android Chrome:</b> Tap the browser <b>⋮</b> menu and select <b>Add to Home screen</b> (or <b>Install app</b> on HTTPS / localhost).</p>
+      <p style="margin-top:6px"><b>iPhone Safari:</b> Tap <b>Share</b> and choose <b>Add to Home Screen</b>.</p>
+      <p style="margin-top:6px"><b>Desktop Chrome / Edge:</b> Open <b>http://127.0.0.1:5000</b> and click the install icon in the address bar.</p>
+    </div>
+    <button type="button" id="pwa-install-close" class="btn" style="width:100%">Got it</button>
+  </div>
+</div>
+
+<main>
+  {% if error_message %}
+    <div class="err" style="margin-bottom:14px;">
+      <b>Error {{ error_status }}:</b> {{ error_message }}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<nav class="bottom" aria-label="Mobile">
+  <a href="{{ url_for('web.index') }}" class="{% if active_page == 'home' %}on{% endif %}">
+    <svg><use href="#i-home"/></svg><span>Home</span>
+  </a>
+  <a href="{{ url_for('web.dashboard') }}" class="{% if active_page == 'dashboard' %}on{% endif %}">
+    <svg><use href="#i-crop"/></svg><span>My Crops</span>
+  </a>
+  <a href="{{ url_for('web.detection') }}" class="scan {% if active_page == 'detection' %}on{% endif %}" aria-label="Scan">
+    <svg><use href="#i-scan"/></svg><span>Scan</span>
+  </a>
+  <a href="{{ url_for('web.early_warning') }}" class="{% if active_page == 'early_warning' %}on{% endif %}">
+    <svg><use href="#i-bell"/></svg><span>Alerts</span>
+  </a>
+  <a href="{{ url_for('web.history') }}" class="{% if active_page == 'history' %}on{% endif %}">
+    <svg><use href="#i-user"/></svg><span>Profile</span>
+  </a>
+</nav>
+
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
