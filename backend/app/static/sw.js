@@ -1,9 +1,11 @@
 /**
  * BloomGuard AI Service Worker
- * Caches only the static app shell and offline fallback page.
- * Never caches /api/* endpoints, diagnosis results, or private user data.
+ * - Static app shell: network-first with cached fallback.
+ * - Navigations: network-first with /offline fallback.
+ * - API, auth, uploads, and non-GET requests: explicitly bypassed (never cached).
  */
-const SHELL_CACHE = "bloomguard-shell-v1";
+const CACHE_VERSION = "v2";
+const SHELL_CACHE = `bloomguard-shell-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 
 const SHELL_ASSETS = [
@@ -12,8 +14,17 @@ const SHELL_ASSETS = [
   "/static/css/main.css",
   "/static/js/api.js",
   "/static/js/pwa.js",
+  "/static/js/home.js",
+  "/static/js/dashboard.js",
+  "/static/js/detection.js",
+  "/static/js/early_warning.js",
+  "/static/js/voice.js",
+  "/static/js/outbreak.js",
+  "/static/js/history.js",
   "/static/icons/icon-192.png",
   "/static/icons/icon-512.png",
+  "/static/icons/icon-maskable-512.png",
+  "/static/icons/apple-touch-icon.png",
   "/static/icons/bloomguard-logo.svg",
 ];
 
@@ -31,7 +42,7 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== SHELL_CACHE).map((k) => caches.delete(k)))
+        Promise.all(keys.filter((key) => key !== SHELL_CACHE).map((key) => caches.delete(key)))
       )
       .then(() => self.clients.claim())
   );
@@ -46,60 +57,54 @@ function isSafeStaticAsset(pathname) {
   );
 }
 
+function shouldBypassRequest(request, url) {
+  if (request.method !== "GET") return true;
+  if (url.origin !== self.location.origin) return true;
+  if (url.pathname === "/sw.js") return true;
+  if (url.pathname.startsWith("/api/")) return true;
+  if (url.pathname.startsWith("/static/uploads/")) return true;
+  if (request.headers && request.headers.has("Authorization")) return true;
+  return false;
+}
+
+async function networkFirstWithCacheFallback(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.ok && networkResponse.type !== "opaque") {
+      await cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+  } catch {
+    const cached = await cache.match(request);
+    return cached || Response.error();
+  }
+}
+
+async function navigationWithOfflineFallback(request) {
+  try {
+    return await fetch(request);
+  } catch {
+    const cache = await caches.open(SHELL_CACHE);
+    const offlinePage = await cache.match(OFFLINE_URL);
+    return offlinePage || Response.error();
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET") return;
-
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
 
-  // Never cache API endpoints, uploaded images, or AI diagnosis outputs
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/static/uploads/")) {
-    event.respondWith(
-      fetch(request).catch(
-        () =>
-          new Response(
-            JSON.stringify({
-              success: false,
-              error: {
-                code: "OFFLINE",
-                message:
-                  "You are offline. AI disease detection, weather forecasts, voice queries, and outbreak reports require an internet connection.",
-              },
-            }),
-            { status: 503, headers: { "Content-Type": "application/json" } }
-          )
-      )
-    );
+  if (shouldBypassRequest(request, url)) {
     return;
   }
 
-  // Page navigations: network-first, falling back cleanly to the cached /offline page
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        const cache = await caches.open(SHELL_CACHE);
-        return (await cache.match(OFFLINE_URL)) || Response.error();
-      })
-    );
+    event.respondWith(navigationWithOfflineFallback(request));
     return;
   }
 
-  // Safe static shell assets: cache-first with background refresh
   if (isSafeStaticAsset(url.pathname)) {
-    event.respondWith(
-      caches.open(SHELL_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        const networkPromise = fetch(request)
-          .then((res) => {
-            if (res && res.ok) {
-              cache.put(request, res.clone());
-            }
-            return res;
-          })
-          .catch(() => null);
-        return cached || (await networkPromise) || Response.error();
-      })
-    );
+    event.respondWith(networkFirstWithCacheFallback(request));
   }
 });

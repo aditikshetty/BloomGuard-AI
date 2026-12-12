@@ -4,9 +4,12 @@
 (() => {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
-        // Service worker registration requires HTTPS or localhost on some mobile browsers.
-      });
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/" })
+        .then((registration) => registration.update().catch(() => null))
+        .catch(() => {
+          // Service worker registration requires HTTPS or localhost on some mobile browsers.
+        });
     });
   }
 

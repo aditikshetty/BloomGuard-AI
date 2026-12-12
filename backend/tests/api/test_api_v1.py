@@ -23,6 +23,17 @@ def test_health_and_web_pages(client) -> None:
         assert page.status_code == 200
 
 
+def test_detection_page_includes_camera_capture_and_gallery_upload(client) -> None:
+    html = client.get("/detection").get_data(as_text=True)
+    assert 'id="camera-btn"' in html
+    assert "Take Photo" in html
+    assert 'id="camera-file"' in html
+    assert 'accept="image/*"' in html
+    assert 'capture="environment"' in html
+    assert 'id="pick"' in html
+    assert "Upload from Gallery" in html
+
+
 def test_auth_register_login_and_me(client) -> None:
     reg = client.post(
         "/api/v1/auth/register",

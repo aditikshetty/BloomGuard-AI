@@ -5,9 +5,16 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parents[2]
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 INSTANCE_DIR = BASE_DIR / "instance"
+
+# Load .env before BaseConfig evaluates environment variables at import time.
+load_dotenv(BASE_DIR / ".env")
+
+DEV_INSECURE_SECRET_KEY = "dev-insecure-bloomguard-key-change-in-prod"
 
 
 def _normalize_database_url(raw_url: str | None, fallback_path: Path) -> str:
@@ -33,7 +40,7 @@ class BaseConfig:
     TAGLINE: str = "Detect Early. Protect Blooms. Grow Better."
     API_VERSION: str = "v1"
 
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "dev-insecure-bloomguard-key-change-in-prod")
+    SECRET_KEY: str = os.getenv("SECRET_KEY", DEV_INSECURE_SECRET_KEY)
     TOKEN_EXPIRY_SECONDS: int = int(os.getenv("TOKEN_EXPIRY_SECONDS", "86400"))
 
     SQLALCHEMY_DATABASE_URI: str = _normalize_database_url(
@@ -101,6 +108,13 @@ class ProductionConfig(BaseConfig):
 
     DEBUG: bool = False
     TESTING: bool = False
+    SESSION_COOKIE_SECURE: bool = True
+    SESSION_COOKIE_HTTPONLY: bool = True
+    SESSION_COOKIE_SAMESITE: str = "Lax"
+    REMEMBER_COOKIE_SECURE: bool = True
+    REMEMBER_COOKIE_HTTPONLY: bool = True
+    PREFERRED_URL_SCHEME: str = "https"
+    TRUST_PROXY_COUNT: int = int(os.getenv("TRUST_PROXY_COUNT", "1"))
     SQLALCHEMY_ENGINE_OPTIONS: dict[str, object] = {
         "pool_pre_ping": True,
         "pool_recycle": 300,

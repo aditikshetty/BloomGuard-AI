@@ -22,4 +22,4 @@ RUN mkdir -p /app/instance/uploads
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--chdir", "backend", "--bind", "0.0.0.0:5000", "--workers", "2", "run:app"]
+CMD ["sh", "-c", "cd backend && flask --app run.py db upgrade && exec gunicorn --bind 0.0.0.0:${PORT:-5000} --workers 2 --timeout 60 run:app"]

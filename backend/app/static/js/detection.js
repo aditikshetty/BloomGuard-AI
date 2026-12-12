@@ -2,9 +2,11 @@
   const api = window.BloomGuardAPI;
   const drop = document.getElementById("drop");
   const inp = document.getElementById("file");
+  const cameraInp = document.getElementById("camera-file");
   const prev = document.getElementById("prev");
   const pv = document.getElementById("pv");
   const pimg = document.getElementById("pimg");
+  const cameraBtn = document.getElementById("camera-btn");
   const pickBtn = document.getElementById("pick");
   const clearBtn = document.getElementById("clear");
   const goBtn = document.getElementById("go");
@@ -14,35 +16,60 @@
   const villageEl = document.getElementById("village-input");
 
   let selectedFile = null;
+  let previewObjectUrl = null;
+
+  function isImageFile(file) {
+    if (!file) return false;
+    if (file.type && file.type.startsWith("image/")) return true;
+    return /\.(jpe?g|png|webp|heic|bmp|gif)$/i.test(file.name || "");
+  }
+
+  function revokePreviewUrl() {
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = null;
+    }
+  }
 
   function setFile(file) {
-    if (!file || !file.type.startsWith("image/")) {
+    if (!file) return;
+    if (!isImageFile(file)) {
       errEl.innerHTML = `<div class="err">Please choose an image file (JPG, PNG, or WEBP).</div>`;
       return;
     }
+    revokePreviewUrl();
     selectedFile = file;
     errEl.innerHTML = "";
-    pimg.src = URL.createObjectURL(file);
+    previewObjectUrl = URL.createObjectURL(file);
+    pimg.src = previewObjectUrl;
     prev.hidden = false;
     drop.hidden = true;
     clearBtn.hidden = false;
     pickBtn.hidden = true;
+    if (cameraBtn) cameraBtn.hidden = true;
     goBtn.disabled = false;
   }
 
   function resetScanner() {
+    revokePreviewUrl();
     selectedFile = null;
     inp.value = "";
+    if (cameraInp) cameraInp.value = "";
     prev.hidden = true;
     drop.hidden = false;
     clearBtn.hidden = true;
     pickBtn.hidden = false;
+    if (cameraBtn) cameraBtn.hidden = false;
     goBtn.disabled = true;
     resultEl.hidden = true;
     errEl.innerHTML = "";
   }
 
   drop.onclick = pickBtn.onclick = () => inp.click();
+  if (cameraBtn && cameraInp) {
+    cameraBtn.onclick = () => cameraInp.click();
+    cameraInp.onchange = () => setFile(cameraInp.files[0]);
+  }
   drop.onkeydown = (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();

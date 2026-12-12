@@ -6,10 +6,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.api.v1 import api_v1_bp
 from app.auth import auth_bp
-from app.config import get_config
+from app.config import DEV_INSECURE_SECRET_KEY, get_config
 from app.extensions import db, migrate
 from app.utils.error_handlers import register_error_handlers
 from app.utils.logger import configure_logging
@@ -30,6 +31,23 @@ def create_app(config_name: str | None = None) -> Flask:
 
     config_cls = get_config(config_name)
     app.config.from_object(config_cls)
+
+    if not app.config.get("DEBUG") and not app.config.get("TESTING"):
+        secret = app.config.get("SECRET_KEY", "")
+        if not secret or secret == DEV_INSECURE_SECRET_KEY:
+            raise RuntimeError(
+                "SECRET_KEY environment variable must be set to a strong secret in production."
+            )
+
+    proxy_count = int(app.config.get("TRUST_PROXY_COUNT", 0))
+    if proxy_count > 0:
+        app.wsgi_app = ProxyFix(  # type: ignore[method-assign]
+            app.wsgi_app,
+            x_for=proxy_count,
+            x_proto=proxy_count,
+            x_host=proxy_count,
+            x_prefix=proxy_count,
+        )
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
