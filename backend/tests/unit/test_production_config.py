@@ -10,11 +10,12 @@ from app.config import DEV_INSECURE_SECRET_KEY, ProductionConfig, _normalize_dat
 
 
 def test_normalize_database_url_converts_render_postgres_scheme() -> None:
-    normalized = _normalize_database_url(
-        "postgres://user:pass@dpg-example.render.com/bloomguard",
-        Path("instance/bloomguard.db"),
-    )
-    assert normalized == "postgresql+psycopg2://user:pass@dpg-example.render.com/bloomguard"
+    for scheme in ("postgres://", "postgresql://"):
+        normalized = _normalize_database_url(
+            f"{scheme}user:pass@dpg-example.render.com/bloomguard",
+            Path("instance/bloomguard.db"),
+        )
+        assert normalized == "postgresql+psycopg2://user:pass@dpg-example.render.com/bloomguard"
 
 
 def test_production_rejects_default_insecure_secret(monkeypatch: pytest.MonkeyPatch) -> None:

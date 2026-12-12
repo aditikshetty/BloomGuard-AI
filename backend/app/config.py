@@ -23,6 +23,8 @@ def _normalize_database_url(raw_url: str | None, fallback_path: Path) -> str:
         return f"sqlite:///{fallback_path.as_posix()}"
     if raw_url.startswith("postgres://"):
         return raw_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    if raw_url.startswith("postgresql://"):
+        return raw_url.replace("postgresql://", "postgresql+psycopg2://", 1)
     if raw_url.startswith("sqlite:///") and not raw_url.startswith("sqlite:////"):
         rel = raw_url.removeprefix("sqlite:///")
         target = Path(rel)
