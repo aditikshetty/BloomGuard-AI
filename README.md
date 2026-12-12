@@ -59,7 +59,7 @@ Add screenshots of your local run under `docs/screenshots/` and link them here b
 - **Screening Baseline (Not a Dataset-Trained CNN):** The bundled artifact `bloomguard-blossom-heuristic-v2` (`is_trained_model: false`) uses deterministic local-contrast RGB/HSV botanical heuristics rather than a neural network trained on a large labeled floriculture dataset. Results are preliminary visual screening only and do not dispense automatic chemical/neem-oil prescriptions; confirm findings with an agricultural expert.
 - **Online Requirement for Core Features:** While the PWA caches the static app shell and serves `/offline` when disconnected, AI flower scanning, live weather analysis, voice queries, and outbreak map data require a live backend connection.
 - **PWA Installation & Microphone on Mobile LAN HTTP:** Browsers such as Android Chrome allow full PWA installation (`beforeinstallprompt`) and Web Speech API microphone access only on **HTTPS** or `localhost` origins. Over plain HTTP LAN IPs (e.g., `http://192.168.x.x:5000`), use a local HTTPS reverse proxy or ADB port forwarding (`adb reverse tcp:5000 tcp:5000`) for installable PWA & mic testing.
-
+live link: https://bloomguard-ai.onrender.com/
 ## Documentation
 - [Architecture](docs/architecture.md)
 - [Database](docs/database.md)
