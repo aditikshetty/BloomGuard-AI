@@ -98,3 +98,130 @@ def test_predict_unrelated_non_flower_image_abstains_safely() -> None:
     assert result.is_reliable is False
     assert result.predicted_disease == ABSTAIN_MESSAGE
     assert result.severity == "unknown"
+
+
+def _encode_png(arr: np.ndarray) -> bytes:
+    buf = io.BytesIO()
+    Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _make_garden_scene(
+    petal_rgb: tuple[int, int, int],
+    bg_rgb: tuple[int, int, int],
+    *,
+    radius: int = 82,
+    center_rgb: tuple[int, int, int] | None = None,
+    inner_rgb: tuple[int, int, int] | None = None,
+    petal_fold: bool = False,
+    lesions: list[tuple[int, int, int]] | None = None,
+) -> bytes:
+    """Create a 224x224 garden blossom scene with textured background, folds, or lesions."""
+    rng = np.random.default_rng(123)
+    yy, xx = np.mgrid[0:224, 0:224]
+    dist = np.sqrt((xx - 112) ** 2 + (yy - 112) ** 2)
+    tex = 14.0 * np.sin(xx / 5.0) * np.cos(yy / 5.5) + rng.normal(0.0, 7.0, size=(224, 224))
+
+    arr = np.zeros((224, 224, 3), dtype=np.float32)
+    arr[:, :] = np.array(bg_rgb, dtype=np.float32) + 0.45 * tex[..., None]
+    arr[dist < radius] = np.array(petal_rgb, dtype=np.float32) + tex[dist < radius, None]
+    if inner_rgb is not None:
+        arr[dist < 50] = np.array(inner_rgb, dtype=np.float32) + tex[dist < 50, None]
+    if petal_fold:
+        arr[(dist < radius) & ((xx + yy) % 27 < 6)] -= 18.0
+    if center_rgb is not None:
+        arr[dist < 24] = np.array(center_rgb, dtype=np.float32) + 0.3 * tex[dist < 24, None]
+    if lesions:
+        for sx, sy, sr in lesions:
+            sd = np.sqrt((xx - sx) ** 2 + (yy - sy) ** 2)
+            arr[(sd >= sr) & (sd <= sr + 5)] = np.array([225, 200, 42], dtype=np.float32)
+            arr[sd < sr] = np.array([28, 20, 17], dtype=np.float32) + rng.normal(
+                0.0, 4.0, size=arr[sd < sr].shape
+            )
+    return _encode_png(arr)
+
+
+def test_healthy_diverse_flowers_do_not_falsely_predict_black_spot() -> None:
+    rose_shaded = _make_garden_scene((220, 62, 98), (34, 62, 28), petal_fold=True)
+    marigold = _make_garden_scene((242, 162, 26), (38, 70, 30), radius=85, inner_rgb=(235, 132, 18))
+    hibiscus = _make_garden_scene((200, 26, 42), (34, 68, 28), radius=88, center_rgb=(62, 10, 14))
+    lotus_pond = _make_garden_scene((232, 128, 168), (18, 34, 26), radius=78)
+
+    for label, img_bytes, crop in (
+        ("rose_shaded", rose_shaded, "rose"),
+        ("marigold", marigold, "marigold"),
+        ("hibiscus", hibiscus, "hibiscus"),
+        ("lotus_pond", lotus_pond, "lotus"),
+    ):
+        validated = validate_image_bytes(img_bytes, f"{label}.png")
+        result = predict_blossom_disease(validated, crop_type=crop)
+        assert result.is_reliable is True, f"{label} unexpectedly abstained: {result.unreliable_reason}"
+        assert result.predicted_disease == "Healthy Blossom", (
+            f"{label} misclassified as {result.predicted_disease} "
+            f"(dark={result.features['dark_necrotic_ratio']})"
+        )
+        assert result.class_probabilities["Black Spot"] < 0.25
+        assert result.features["dark_necrotic_ratio"] < 0.01
+        assert result.features["lesion_halo_ratio"] < 0.01
+
+
+def test_diseased_rose_with_localized_lesions_retains_black_spot_detection() -> None:
+    diseased_outdoor = _make_garden_scene(
+        (220, 62, 98),
+        (34, 62, 28),
+        petal_fold=True,
+        lesions=[(80, 88, 15), (134, 98, 17), (100, 140, 15), (140, 142, 13)],
+    )
+    validated = validate_image_bytes(diseased_outdoor, "diseased_outdoor_rose.png")
+    result_rose = predict_blossom_disease(validated, crop_type="rose")
+    result_generic = predict_blossom_disease(validated, crop_type="general_flower")
+
+    assert result_rose.is_reliable is True
+    assert result_rose.predicted_disease == "Black Spot"
+    assert result_rose.features["dark_necrotic_ratio"] >= 0.03
+    assert result_rose.features["lesion_halo_ratio"] >= 0.03
+    # Crop name must not bias disease classification probabilities.
+    assert result_rose.class_probabilities == result_generic.class_probabilities
+
+
+def test_ambiguous_mixed_feature_image_abstains_conservatively() -> None:
+    ambiguous = _make_garden_scene(
+        (195, 165, 172),
+        (34, 62, 28),
+        lesions=None,
+    )
+    with Image.open(io.BytesIO(ambiguous)) as img:
+        arr = np.asarray(img, dtype=np.float32)
+    yy, xx = np.mgrid[0:224, 0:224]
+    for sx, sy, sr in [(95, 100, 7), (128, 124, 7)]:
+        sd = np.sqrt((xx - sx) ** 2 + (yy - sy) ** 2)
+        arr[sd < sr] = np.array([58, 52, 50], dtype=np.float32)
+
+    validated = validate_image_bytes(_encode_png(arr), "ambiguous_mixed.png")
+    result = predict_blossom_disease(validated, crop_type="rose")
+    assert result.is_reliable is False
+    assert result.predicted_disease == ABSTAIN_MESSAGE
+    assert result.severity == "unknown"
+
+
+def test_diseased_bicolor_rose_with_brown_petal_lesions_detects_black_spot() -> None:
+    bicolor_diseased = _make_garden_scene(
+        (225, 58, 92),
+        (46, 86, 36),
+        inner_rgb=(215, 148, 52),
+        petal_fold=True,
+        lesions=[(80, 92, 13), (132, 95, 14), (105, 136, 13)],
+    )
+    with Image.open(io.BytesIO(bicolor_diseased)) as img:
+        arr = np.asarray(img, dtype=np.float32)
+    yy, xx = np.mgrid[0:224, 0:224]
+    # Add brown necrotic lesions (moderate red dominance) that must not be masked as crimson center
+    for sx, sy, sr in [(74, 122, 12), (142, 128, 12)]:
+        sd = np.sqrt((xx - sx) ** 2 + (yy - sy) ** 2)
+        arr[sd < sr] = np.array([86, 48, 32], dtype=np.float32)
+
+    validated = validate_image_bytes(_encode_png(arr), "bicolor_diseased_rose.png")
+    result = predict_blossom_disease(validated, crop_type="rose")
+    assert result.is_reliable is True
+    assert result.predicted_disease == "Black Spot"
+    assert result.features["dark_necrotic_ratio"] >= 0.03

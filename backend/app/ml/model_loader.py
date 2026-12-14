@@ -23,51 +23,51 @@ DEFAULT_WEIGHTS: dict[str, Any] = {
     "temperature": 1.0,
     "feature_weights": {
         "Healthy Blossom": {
-            "bias": 0.4,
-            "clean_petal_ratio": 2.4,
-            "mean_saturation": 0.4,
-            "dark_necrotic_ratio": -18.0,
+            "bias": 0.55,
+            "clean_petal_ratio": 0.90,
+            "mean_saturation": 0.35,
+            "dark_necrotic_ratio": -20.0,
             "lesion_halo_ratio": -16.0,
-            "powdery_white_ratio": -4.5,
-            "gray_mold_ratio": -4.5,
-            "rust_orange_ratio": -4.5,
+            "powdery_white_ratio": -4.0,
+            "gray_mold_ratio": -4.0,
+            "rust_orange_ratio": -3.2,
         },
         "Botrytis Blight (Gray Mold)": {
-            "bias": -0.45,
-            "gray_mold_ratio": 4.4,
-            "dark_necrotic_ratio": 4.0,
-            "edge_energy": 1.0,
-            "clean_petal_ratio": -1.2,
+            "bias": -0.95,
+            "gray_mold_ratio": 4.6,
+            "dark_necrotic_ratio": 2.4,
+            "edge_energy": 0.8,
+            "clean_petal_ratio": -0.35,
         },
         "Powdery Mildew": {
-            "bias": -0.5,
-            "powdery_white_ratio": 4.8,
-            "mean_brightness": 0.6,
-            "mean_saturation": -1.4,
-            "clean_petal_ratio": -1.2,
+            "bias": -0.95,
+            "powdery_white_ratio": 4.9,
+            "mean_brightness": 0.5,
+            "mean_saturation": -1.2,
+            "clean_petal_ratio": -0.35,
         },
         "Black Spot": {
-            "bias": -0.35,
-            "dark_necrotic_ratio": 16.0,
-            "lesion_halo_ratio": 12.0,
-            "chlorotic_yellow_ratio": 2.2,
-            "edge_energy": 1.2,
-            "clean_petal_ratio": -0.8,
+            "bias": -0.25,
+            "dark_necrotic_ratio": 30.0,
+            "lesion_halo_ratio": 20.0,
+            "chlorotic_yellow_ratio": 0.0,
+            "edge_energy": 0.85,
+            "clean_petal_ratio": -0.15,
         },
         "Petal Rust": {
-            "bias": -0.55,
-            "rust_orange_ratio": 5.2,
-            "chlorotic_yellow_ratio": 1.2,
+            "bias": -0.95,
+            "rust_orange_ratio": 4.9,
+            "chlorotic_yellow_ratio": 0.3,
             "edge_energy": 0.8,
-            "clean_petal_ratio": -1.0,
+            "clean_petal_ratio": -0.35,
         },
         "Bacterial Petal Spot": {
-            "bias": -0.55,
-            "dark_necrotic_ratio": 7.5,
-            "lesion_halo_ratio": 4.5,
-            "chlorotic_yellow_ratio": 1.5,
-            "edge_energy": 2.0,
-            "mean_g": 0.3,
+            "bias": -0.95,
+            "dark_necrotic_ratio": 3.0,
+            "lesion_halo_ratio": 1.8,
+            "chlorotic_yellow_ratio": 0.0,
+            "edge_energy": 1.1,
+            "mean_g": 0.25,
         },
     },
 }
@@ -108,7 +108,7 @@ class BlossomClassifierModel:
         }
 
     def predict_proba(self, features: dict[str, float]) -> dict[str, float]:
-        """Compute calibrated probabilities ordered strictly by canonical class index."""
+        """Compute uncalibrated heuristic softmax scores ordered strictly by canonical class index."""
         logits: list[float] = []
         for cls_name in self.classes:
             weights = self.feature_weights.get(cls_name, {})

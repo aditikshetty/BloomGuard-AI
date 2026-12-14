@@ -48,40 +48,90 @@ def preprocess_image(image: Image.Image) -> PreprocessedSample:
     laplacian_variance = float(np.var(laplacian))
     color_std = float(np.std(arr))
 
-    # Local mean luminance (19x19 window) detects dark spots against sunlit petals/leaves
+    # Domain background masks (sky & foliage green) computed first for foreground gating
+    foliage_green_mask = (g > r * 1.05) & (g > b * 1.05) & (saturation > 0.18) & (brightness > 0.15)
+    sky_blue_mask = (b > r * 1.18) & (b > g * 1.05) & (saturation > 0.18)
+
+    # Local (19x19) and broad foreground (~33-37px) luminance/brightness context
     gray_pil = Image.fromarray(np.clip(gray_255, 0, 255).astype(np.uint8))
+    bright_pil = Image.fromarray(np.clip(brightness * 255.0, 0, 255).astype(np.uint8))
     local_mean = np.asarray(gray_pil.filter(ImageFilter.BoxBlur(9)), dtype=np.float32) / 255.0
+    broad_mean = np.asarray(gray_pil.filter(ImageFilter.BoxBlur(16)), dtype=np.float32) / 255.0
+    broad_brightness = np.asarray(bright_pil.filter(ImageFilter.BoxBlur(18)), dtype=np.float32) / 255.0
     local_drop = local_mean - gray
 
-    # Local necrotic/dark lesion masks (captures black spots & brown petal rot under varied lighting)
-    dark_contrast_spot = (local_drop > 0.12) & (gray < 0.46)
-    deep_dark_spot = (gray < 0.20) & (saturation < 0.55)
-    brown_necrotic_spot = (
-        (local_drop > 0.08) & (r > g) & (g >= b) & (gray < 0.50) & (saturation > 0.15)
-    )
-    dark_necrotic_mask = dark_contrast_spot | deep_dark_spot | brown_necrotic_spot
+    # Suppress dark backgrounds/ponds, foliage shadows, and naturally saturated crimson floral centers
+    bg_dark = (gray < 0.16) & (broad_mean < 0.32)
+    fg_botanical_context = ((broad_mean >= 0.38) | (broad_brightness >= 0.50)) & (~bg_dark)
+    rich_floral_center = (r > g * 2.2) & (r > b * 1.8) & (saturation > 0.70)
 
-    # Chlorotic yellow & halo adjacency around dark spots
-    chlorotic_yellow_mask = (r > 0.55) & (g > 0.48) & (b < 0.34) & ((r - b) > 0.22)
+    # Localized necrotic/dark lesion masks strictly on bright foreground botanical tissue
+    dark_contrast_spot = (
+        (local_drop > 0.13)
+        & (gray < 0.44)
+        & (saturation < 0.62)
+        & fg_botanical_context
+        & (~foliage_green_mask)
+        & (~rich_floral_center)
+    )
+    brown_necrotic_spot = (
+        (local_drop > 0.09)
+        & (r > g)
+        & (g >= b)
+        & (gray < 0.48)
+        & (saturation > 0.15)
+        & (saturation < 0.68)
+        & fg_botanical_context
+        & (~foliage_green_mask)
+        & (~rich_floral_center)
+    )
+    lesion_rim_mask = dark_contrast_spot | brown_necrotic_spot
+    rim_adjacency = (
+        np.asarray(
+            Image.fromarray((lesion_rim_mask.astype(np.uint8)) * 255).filter(ImageFilter.BoxBlur(10)),
+            dtype=np.float32,
+        )
+        / 255.0
+    )
+    lesion_core_mask = (
+        (gray < 0.26)
+        & (saturation < 0.58)
+        & (rim_adjacency > 0.07)
+        & (~foliage_green_mask)
+        & (~rich_floral_center)
+    )
+    dark_necrotic_mask = lesion_rim_mask | lesion_core_mask
+
+    # Chlorotic yellow & halo adjacency around dark spots (guard healthy yellow/orange blooms)
+    raw_yellow_mask = (r > 0.55) & (g > 0.48) & (b < 0.34) & ((r - b) > 0.22)
+    yellow_orange_petal = (r > 0.55) & (g > 0.28) & (b < 0.30) & ((r - b) > 0.28)
     lesion_uint8 = (dark_necrotic_mask.astype(np.uint8)) * 255
     lesion_dilated = (
         np.asarray(Image.fromarray(lesion_uint8).filter(ImageFilter.BoxBlur(5)), dtype=np.float32)
         / 255.0
     )
-    lesion_halo_mask = chlorotic_yellow_mask & (lesion_dilated > 0.04)
+    is_yellow_orange_bloom = float(np.mean(yellow_orange_petal & (lesion_dilated <= 0.04))) > 0.12
+    chlorotic_yellow_mask = (
+        np.zeros_like(raw_yellow_mask) if is_yellow_orange_bloom else raw_yellow_mask
+    )
+    lesion_halo_mask = chlorotic_yellow_mask & (lesion_dilated > 0.04) & (~dark_necrotic_mask)
 
-    # Powdery white, gray mold, and rust masks
+    # Powdery white, gray mold, and rust masks (guard naturally orange/yellow blooms from rust bias)
     powdery_white_mask = (brightness > 0.78) & (saturation < 0.16) & (~dark_necrotic_mask)
     gray_mold_mask = (
         (brightness >= 0.26) & (brightness <= 0.62) & (saturation < 0.18) & (~dark_necrotic_mask)
     )
     rust_orange_mask = (
-        (r > 0.55) & (g > 0.20) & (g < 0.56) & (b < 0.25) & ((r - b) > 0.30) & (~dark_necrotic_mask)
+        (r > 0.55)
+        & (g > 0.20)
+        & (g < 0.56)
+        & (b < 0.25)
+        & ((r - b) > 0.30)
+        & (~dark_necrotic_mask)
+        & ((~is_yellow_orange_bloom) | (local_drop > 0.06))
     )
 
     # Domain masks: distinguish organic floral petals & foliage from non-flower objects/sky/UI
-    foliage_green_mask = (g > r * 1.05) & (g > b * 1.05) & (saturation > 0.18) & (brightness > 0.15)
-    sky_blue_mask = (b > r * 1.18) & (b > g * 1.05) & (saturation > 0.18)
     floral_hue_mask = (
         ((r >= b * 0.85) | (powdery_white_mask & (saturation < 0.16)))
         & (~foliage_green_mask)
@@ -93,7 +143,7 @@ def preprocess_image(image: Image.Image) -> PreprocessedSample:
 
     # Clean healthy petal pixels must not sit adjacent to lesions or chlorotic halos
     clean_petal_mask = floral_petal_mask & (lesion_dilated <= 0.04) & (~lesion_halo_mask)
-    botanical_domain_mask = floral_petal_mask | foliage_green_mask | dark_necrotic_mask
+    botanical_domain_mask = floral_petal_mask | foliage_green_mask
 
     # Spatial gradient magnitude captures speckled/lesion texture variance
     gx = np.abs(np.diff(brightness, axis=1, prepend=brightness[:, :1]))

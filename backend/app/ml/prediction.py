@@ -45,12 +45,38 @@ class PredictionResult:
     image_dimensions: tuple[int, int]
 
 
+def _has_minimum_disease_evidence(
+    top_candidate: str,
+    features: dict[str, float],
+) -> bool:
+    """Verify measurable disease lesion evidence exists before returning a disease class."""
+    if top_candidate == "Healthy Blossom":
+        return True
+    lesion_total = features.get("dark_necrotic_ratio", 0.0) + features.get(
+        "lesion_halo_ratio", 0.0
+    )
+    if top_candidate in {"Black Spot", "Bacterial Petal Spot"}:
+        return lesion_total >= 0.025
+    if top_candidate == "Botrytis Blight (Gray Mold)":
+        return (
+            features.get("gray_mold_ratio", 0.0) >= 0.06
+            or features.get("dark_necrotic_ratio", 0.0) >= 0.03
+        )
+    if top_candidate == "Powdery Mildew":
+        return features.get("powdery_white_ratio", 0.0) >= 0.08
+    if top_candidate == "Petal Rust":
+        return features.get("rust_orange_ratio", 0.0) >= 0.05
+    return False
+
+
 def _evaluate_reliability(
     quality_metrics: dict[str, float],
     confidence: float,
     margin: float,
+    top_candidate: str = "Healthy Blossom",
+    features: dict[str, float] | None = None,
 ) -> tuple[bool, str | None]:
-    """Check focus sharpness, botanical domain membership, and probability separation."""
+    """Check focus sharpness, botanical domain membership, symptom support, and separation."""
     if quality_metrics.get("color_std", 0.0) < MIN_COLOR_STD:
         return False, "Image appears uniform or blank and lacks botanical detail."
     if quality_metrics.get("laplacian_variance", 0.0) < MIN_SHARPNESS_LAPLACIAN_VAR:
@@ -61,8 +87,16 @@ def _evaluate_reliability(
         or quality_metrics.get("floral_petal_ratio", 0.0) < MIN_FLORAL_PETAL_RATIO
     ):
         return False, "Image appears unrelated to supported flower/blossom subjects."
+    if features is not None and not _has_minimum_disease_evidence(top_candidate, features):
+        return (
+            False,
+            "Observed visual evidence is insufficient for a reliable disease classification.",
+        )
     if confidence < MIN_CONFIDENCE_THRESHOLD:
-        return False, f"Prediction confidence ({confidence:.1%}) is below reliability threshold."
+        return (
+            False,
+            f"Uncalibrated heuristic confidence ({confidence:.1%}) is below reliability threshold.",
+        )
     if margin < MIN_PROBABILITY_MARGIN:
         return False, "Top predicted classes are too close to distinguish reliably."
     return True, None
@@ -100,18 +134,11 @@ def predict_blossom_disease(
     crop_type: str = "general_flower",
     registry_path: str | None = None,
 ) -> PredictionResult:
-    """Run preprocessing, model scoring, reliability gates, and severity calibration."""
+    """Run preprocessing, heuristic scoring (uncalibrated), and conservative reliability gates."""
+    del crop_type  # Crop label is preserved in API/DB context but never biases lesion scoring.
     sample = preprocess_image(validated_image.image)
     model = ModelRegistryLoader.get_model(registry_path)
     probabilities = model.predict_proba(sample.features)
-
-    # Mild crop susceptibility prior while preserving canonical class order and normalization
-    if crop_type == "rose" and "Black Spot" in probabilities:
-        probabilities["Black Spot"] *= 1.06
-    elif crop_type == "marigold" and "Botrytis Blight (Gray Mold)" in probabilities:
-        probabilities["Botrytis Blight (Gray Mold)"] *= 1.05
-    elif crop_type == "chrysanthemum" and "Petal Rust" in probabilities:
-        probabilities["Petal Rust"] *= 1.06
 
     total_p = sum(probabilities.values()) or 1.0
     normalized_probs = {cls: round(probabilities[cls] / total_p, 4) for cls in model.classes}
@@ -125,6 +152,8 @@ def predict_blossom_disease(
         sample.quality_metrics,
         float(top_conf),
         margin,
+        top_candidate=top_candidate,
+        features=sample.features,
     )
 
     if is_reliable:
