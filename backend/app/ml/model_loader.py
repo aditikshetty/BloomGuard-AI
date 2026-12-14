@@ -48,7 +48,7 @@ DEFAULT_WEIGHTS: dict[str, Any] = {
         },
         "Black Spot": {
             "bias": -0.25,
-            "dark_necrotic_ratio": 40.0,
+            "dark_necrotic_ratio": 48.0,
             "lesion_halo_ratio": 22.0,
             "chlorotic_yellow_ratio": 0.0,
             "edge_energy": 0.85,

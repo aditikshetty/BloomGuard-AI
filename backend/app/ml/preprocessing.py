@@ -91,7 +91,7 @@ def preprocess_image(image: Image.Image) -> PreprocessedSample:
         & (g >= b)
         & (gray < 0.48)
         & (saturation > 0.15)
-        & (saturation < 0.78)
+        & (saturation < 0.90)
         & fg_botanical_context
         & (~foliage_green_mask)
         & (~rich_floral_center)
@@ -105,8 +105,8 @@ def preprocess_image(image: Image.Image) -> PreprocessedSample:
         / 255.0
     )
     lesion_core_mask = (
-        (gray < 0.26)
-        & (rim_adjacency > 0.07)
+        (gray < 0.30)
+        & (rim_adjacency > 0.08)
         & (~foliage_green_mask)
         & (~rich_floral_center)
         & ((saturation < 0.62) | (g >= b))
