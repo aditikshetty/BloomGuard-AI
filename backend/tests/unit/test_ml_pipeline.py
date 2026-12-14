@@ -225,3 +225,24 @@ def test_diseased_bicolor_rose_with_brown_petal_lesions_detects_black_spot() -> 
     assert result.is_reliable is True
     assert result.predicted_disease == "Black Spot"
     assert result.features["dark_necrotic_ratio"] >= 0.03
+
+
+def test_diseased_crimson_rose_with_dark_brown_spots_detects_black_spot() -> None:
+    crimson_diseased = _make_garden_scene(
+        (212, 18, 28),
+        (42, 82, 30),
+        petal_fold=True,
+        lesions=[(82, 92, 12), (132, 96, 13), (105, 134, 12)],
+    )
+    with Image.open(io.BytesIO(crimson_diseased)) as img:
+        arr = np.asarray(img, dtype=np.float32)
+    yy, xx = np.mgrid[0:224, 0:224]
+    for sx, sy, sr in [(74, 124, 11), (144, 126, 11)]:
+        sd = np.sqrt((xx - sx) ** 2 + (yy - sy) ** 2)
+        arr[sd < sr] = np.array([78, 18, 12], dtype=np.float32)
+
+    validated = validate_image_bytes(_encode_png(arr), "crimson_diseased_rose.png")
+    result = predict_blossom_disease(validated, crop_type="rose")
+    assert result.is_reliable is True
+    assert result.predicted_disease == "Black Spot"
+    assert result.features["dark_necrotic_ratio"] >= 0.025

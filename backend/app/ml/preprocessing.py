@@ -57,13 +57,15 @@ def preprocess_image(image: Image.Image) -> PreprocessedSample:
     bright_pil = Image.fromarray(np.clip(brightness * 255.0, 0, 255).astype(np.uint8))
     local_mean = np.asarray(gray_pil.filter(ImageFilter.BoxBlur(9)), dtype=np.float32) / 255.0
     broad_mean = np.asarray(gray_pil.filter(ImageFilter.BoxBlur(16)), dtype=np.float32) / 255.0
+    local_bright = np.asarray(bright_pil.filter(ImageFilter.BoxBlur(9)), dtype=np.float32) / 255.0
     broad_brightness = np.asarray(bright_pil.filter(ImageFilter.BoxBlur(18)), dtype=np.float32) / 255.0
     local_drop = local_mean - gray
+    bright_drop = local_bright - brightness
 
-    # Suppress dark backgrounds/ponds, foliage shadows, and naturally saturated crimson floral centers
+    # Suppress dark backgrounds/ponds, foliage shadows, and naturally saturated crimson-magenta centers
     bg_dark = (gray < 0.16) & (broad_mean < 0.32)
     fg_botanical_context = ((broad_mean >= 0.38) | (broad_brightness >= 0.50)) & (~bg_dark)
-    rich_floral_center = (r > g * 2.2) & (r > b * 1.8) & (saturation > 0.70)
+    rich_floral_center = (r > g * 2.2) & (r > b * 1.8) & (b > g) & (saturation > 0.70)
 
     # Localized necrotic/dark lesion masks strictly on bright foreground botanical tissue
     dark_contrast_spot = (
@@ -74,18 +76,27 @@ def preprocess_image(image: Image.Image) -> PreprocessedSample:
         & (~foliage_green_mask)
         & (~rich_floral_center)
     )
+    red_petal_lesion = (
+        (bright_drop > 0.12)
+        & (local_drop > 0.09)
+        & (brightness < 0.55)
+        & (gray < 0.36)
+        & fg_botanical_context
+        & (~foliage_green_mask)
+        & (~rich_floral_center)
+    )
     brown_necrotic_spot = (
         (local_drop > 0.09)
         & (r > g)
         & (g >= b)
         & (gray < 0.48)
         & (saturation > 0.15)
-        & (saturation < 0.68)
+        & (saturation < 0.78)
         & fg_botanical_context
         & (~foliage_green_mask)
         & (~rich_floral_center)
     )
-    lesion_rim_mask = dark_contrast_spot | brown_necrotic_spot
+    lesion_rim_mask = dark_contrast_spot | red_petal_lesion | brown_necrotic_spot
     rim_adjacency = (
         np.asarray(
             Image.fromarray((lesion_rim_mask.astype(np.uint8)) * 255).filter(ImageFilter.BoxBlur(10)),
@@ -95,10 +106,10 @@ def preprocess_image(image: Image.Image) -> PreprocessedSample:
     )
     lesion_core_mask = (
         (gray < 0.26)
-        & (saturation < 0.58)
         & (rim_adjacency > 0.07)
         & (~foliage_green_mask)
         & (~rich_floral_center)
+        & ((saturation < 0.62) | (g >= b))
     )
     dark_necrotic_mask = lesion_rim_mask | lesion_core_mask
 
